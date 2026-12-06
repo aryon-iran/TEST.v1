@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Aryon Pen | نسخه نهایی</title>
+  
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap');
+
+    * { 
+      margin: 0; 
+      padding: 0; 
+      box-sizing: border-box; 
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%; 
+      height: 100%; 
+      overflow: hidden;
+      background-color: #06122c;
+      background-image: 
+          radial-gradient(circle at 20% 30%, rgba(0, 162, 255, 0.15) 0%, transparent 40%),
+          radial-gradient(circle at 80% 70%, rgba(157, 0, 255, 0.15) 0%, transparent 40%);
+      position: relative;
+    }
+
+    /* آسمان پرستاره */
+    .stars {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        pointer-events: none;
+        z-index: 0;
+    }
+    .star {
+        position: absolute;
+        border-radius: 50%;
+        animation: twinkle infinite ease-in-out;
+    }
+    @keyframes twinkle {
+        0%, 100% { opacity: 0.15; transform: scale(0.7); }
+        50% { opacity: 1; transform: scale(1.3); }
+    }
+
+    /* ساختار اصلی */
+    .layout {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      padding: 10px;
+      gap: 10px;
+    }
+
+    /* هدر شیشه‌ای */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      padding: 8px 15px;
+      height: 60px;
+      box-shadow: 0 0 20px rgba(0, 162, 255, 0.1);
+    }
+
+    .header-logo {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 0 15px rgba(0, 210, 255, 0.5), 0 0 25px rgba(157, 0, 255, 0.4);
+      white-space: nowrap;
+    }
+    .header-logo span.purple {
+      color: #9d00ff;
+      text-shadow: 0 0 15px rgba(157, 0, 255, 0.8);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* دکمه‌ها */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      transition: all 0.3s;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      white-space: nowrap;
+    }
+
+    .btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+    .btn-save {
+      background: rgba(0, 210, 255, 0.1);
+      border-color: rgba(0, 210, 255, 0.3);
+      color: #00d2ff;
+    }
+    .btn-save:hover { background: rgba(0, 210, 255, 0.25); box-shadow: 0 0 15px rgba(0, 210, 255, 0.3); }
+
+    .btn-clear {
+      background: rgba(255, 165, 0, 0.1);
+      border-color: rgba(255, 165, 0, 0.3);
+      color: #ffa500;
+    }
+    .btn-clear:hover { background: rgba(255, 165, 0, 0.25); box-shadow: 0 0 15px rgba(255, 165, 0, 0.3); }
+
+    .btn-fullscreen {
+      background: rgba(157, 0, 255, 0.1);
+      border-color: rgba(157, 0, 255, 0.3);
+      color: #c56bff;
+    }
+    .btn-fullscreen:hover { background: rgba(157, 0, 255, 0.25); box-shadow: 0 0 15px rgba(157, 0, 255, 0.3); }
+
+    .btn-exit {
+      background: rgba(255, 50, 50, 0.1);
+      border-color: rgba(255, 50, 50, 0.3);
+      color: #ff6b6b;
+    }
+    .btn-exit:hover { background: rgba(255, 50, 50, 0.25); box-shadow: 0 0 15px rgba(255, 50, 50, 0.3); }
+
+    /* وضعیت اینترنت */
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #4caf50;
+      box-shadow: 0 0 10px #4caf50;
+      transition: all 0.3s;
+    }
+    .status-dot.offline {
+      background: #ff5252;
+      box-shadow: 0 0 10px #ff5252;
+    }
+
+    /* بدنه اصلی */
+    .main-content {
+      flex: 1;
+      background: rgba(10, 25, 60, 0.4);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 
+          0 0 30px rgba(0, 162, 255, 0.1),
+          0 0 60px rgba(157, 0, 255, 0.1);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      height: 100%;
+    }
+
+    /* بوم تخته سفید */
+    #board {
+      width: 100%;
+      height: 100%;
+      background-color: #0f0f1a;
+      transition: background-color 0.5s ease;
+    }
+    
+    /* تم‌ها */
+    #board.paper-theme {
+      background-color: #f5f5dc !important;
+    }
+    #board.starry-theme {
+      background-color: #06122c !important;
+      background-image: radial-gradient(circle at 20% 30%, rgba(0, 162, 255, 0.2) 0%, transparent 40%),
+                        radial-gradient(circle at 80% 70%, rgba(157, 0, 255, 0.2) 0%, transparent 40%);
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10000;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(10, 25, 60, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 210, 255, 0.4);
+      border-radius: 16px;
+      padding: 15px 25px;
+      color: #ffffff;
+      font-size: 0.95rem;
+      box-shadow: 0 0 30px rgba(0, 162, 255, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ریسپانسیو */
+    @media (max-width: 750px) {
+      .layout { padding: 8px; gap: 8px; }
+      .header { height: 55px; padding: 6px 10px; }
+      .header-logo { font-size: 0.9rem; }
+      .btn { padding: 8px; gap: 0; }
+      .btn span { display: none; }
+      .btn svg { width: 20px; height: 20px; }
+      .toast { font-size: 0.8rem; padding: 12px 20px; }
+    }
+  </style>
+  
+  <!-- استایل کتابخانه تخته -->
+  <link rel="stylesheet" href="https://esm.sh/@quickdrawjs/core@0.3.0/quickdraw.css">
+</head>
+<body>
+
+  <div class="stars" id="stars"></div>
+
+  <div class="layout" id="mainLayout">
+    <div class="header">
+      <div class="header-actions">
+        <a href="index.html" class="btn btn-exit">
+          <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+          <span>خروج</span>
+        </a>
+        <button id="saveBtn" class="btn btn-save">
+          <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          <span>ذخیره</span>
+        </button>
+        <button id="clearBtn" class="btn btn-clear">
+          <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+          <span>پاک کردن</span>
+        </button>
+        <button id="fullscreenBtn" class="btn btn-fullscreen">
+          <svg id="fsIcon" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+          <span>تمام صفحه</span>
+        </button>
+        <div class="status-dot" id="statusDot" title="وضعیت اینترنت"></div>
+      </div>
+
+      <div class="header-logo">
+        Aryon <span class="purple">Pen</span> 🖊
+      </div>
+    </div>
+
+    <div class="main-content">
+      <div id="board"></div>
+    </div>
+  </div>
+
+  <div class="toast-container">
+    <div class="toast" id="welcomeToast">
+      <span class="toast-icon">👋</span>
+      <span id="toastMessage">خوش آمدید!</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createQuickdraw } from 'https://esm.sh/@quickdrawjs/core@0.3.0';
+
+    // تولید ستاره‌ها
+    const starsContainer = document.getElementById('stars');
+    const starCount = 150;
+    const colors = ['rgba(255, 255, 255, 0.9)', 'rgba(0, 210, 255, 0.8)', 'rgba(157, 0, 255, 0.8)'];
+
+    for (let i = 0; i < starCount; i++) {
+        const star = document.createElement('div');
+        star.classList.add('star');
+        const size = Math.random() * 2.5 + 0.8;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        star.style.backgroundColor = color;
+        if (size > 2) star.style.boxShadow = `0 0 ${size * 3}px ${color}`;
+        star.style.animationDelay = `${Math.random() * 5}s`;
+        star.style.animationDuration = `${Math.random() * 3 + 2}s`;
+        starsContainer.appendChild(star);
+    }
+
+    // راه‌اندازی تخته
+    let board = null;
+    let canvas = null;
+
+    function initBoard() {
+      board = createQuickdraw({
+        container: document.getElementById("board"),
+        theme: "dark",
+        grid: "lines",
+        watermark: false,
+        themeToggle: true,
+        gridControl: true,
+      });
+
+      setTimeout(() => {
+        canvas = document.querySelector("canvas");
+        loadSavedBoard();
+        setInterval(saveBoard, 2000); // ذخیره خودکار
+      }, 1000);
+    }
+
+    window.addEventListener('load', () => {
+      initBoard();
+      setTimeout(showWelcomeToast, 1000);
+    });
+
+    // ذخیره و بازیابی
+    function saveBoard() {
+      if (canvas) {
+        const dataURL = canvas.toDataURL("image/png");
+        localStorage.setItem("aryonBoardAutoSave", dataURL);
+      }
+    }
+
+    function loadSavedBoard() {
+      const saved = localStorage.getItem("aryonBoardAutoSave");
+      if (saved && canvas) {
+        const img = new Image();
+        img.onload = () => {
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        };
+        img.src = saved;
+      }
+    }
+
+    // پاک کردن تخته
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        localStorage.removeItem("aryonBoardAutoSave");
+        showToast("✅ تخته پاک شد");
+      }
+    });
+
+    // ذخیره دستی
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      if (canvas) {
+        const link = document.createElement("a");
+        link.download = "Aryon-Pen-Board.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        showToast("📥 تصویر ذخیره شد");
+      }
+    });
+
+    // تمام صفحه
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const fsIcon = document.getElementById('fsIcon');
+    const mainLayout = document.getElementById('mainLayout');
+
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        if (mainLayout.requestFullscreen) mainLayout.requestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      if (document.fullscreenElement) {
+        fsIcon.innerHTML = '<path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/>';
+      } else {
+        fsIcon.innerHTML = '<path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>';
+      }
+    });
+
+    // وضعیت اینترنت
+    const statusDot = document.getElementById('statusDot');
+    function updateOnlineStatus() {
+      if (navigator.onLine) {
+        statusDot.classList.remove('offline');
+        statusDot.title = "آنلاین";
+      } else {
+        statusDot.classList.add('offline');
+        statusDot.title = "آفلاین";
+      }
+    }
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+    updateOnlineStatus();
+
+    // Toast Notification
+    const toast = document.getElementById('welcomeToast');
+    const toastMessage = document.getElementById('toastMessage');
+    let toastTimeout;
+
+    function showToast(msg) {
+      toastMessage.innerHTML = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // خوش‌آمدگویی و شناسایی گوشی
+    async function showWelcomeToast() {
+      let deviceInfo = "دستگاه ناشناس";
+      if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+        try {
+          const hints = await navigator.userAgentData.getHighEntropyValues(['model', 'brand']);
+          if (hints.model) deviceInfo = hints.brand ? `${hints.brand} ${hints.model}` : hints.model;
+        } catch (e) {
+          deviceInfo = parseUserAgentForModel(navigator.userAgent);
+        }
+      } else {
+        deviceInfo = parseUserAgentForModel(navigator.userAgent);
+      }
+      showToast(`👋 خوش آمدید!<br><span style="font-size:0.8rem; opacity:0.8;">دستگاه شما: ${deviceInfo}</span>`);
+    }
+
+    function parseUserAgentForModel(ua) {
+      if (/iPhone/.test(ua)) return "Apple iPhone";
+      if (/iPad/.test(ua)) return "Apple iPad";
+      if (/Samsung/.test(ua)) return "Samsung";
+      if (/Xiaomi|Redmi|POCO/.test(ua)) return "Xiaomi / Redmi";
+      if (/Huawei/.test(ua)) return "Huawei";
+      if (/Pixel/.test(ua)) return "Google Pixel";
+      return "دستگاه ناشناس";
+    }
+  </script>
+</body>
+</html>
